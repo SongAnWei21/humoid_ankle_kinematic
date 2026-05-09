@@ -1,0 +1,99 @@
+<mujoco model="urdf">
+  <compiler angle="radian" meshdir="../meshes/"/>
+
+  <default>
+    <default class="visual">
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" />
+    </default>
+    <default class="collision">
+      <geom group="3" rgba="1 1 1 0"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture type='skybox' builtin='gradient' width='128' height='128' rgb1='0.4 0.6 0.8' rgb2='0 0 0'/>
+    <texture name='plane' type='2d' builtin='checker' rgb1='0.2 0.2 0.2' rgb2='0.3 0.3 0.3' width='512' height='512'/>
+    <material name='plane' reflectance='0.0' texture='plane' texrepeat='1 1' texuniform='true'/>
+    <material name='cassie'    rgba='0.9 0.5 0.1 1'/>
+    <material name='collision' rgba='0.1 0.5 0.9 0'/>
+    <material name='obstacle'  rgba='0.2 0.6 0.2 1'/>
+
+    <mesh name="base_link" file="base_link.STL"/>
+    <mesh name="pitch" file="pitch.STL"/>
+    <mesh name="roll" file="roll.STL"/>
+    <mesh name="f_link" file="f_link.STL"/>
+    <mesh name="b_link" file="b_link.STL"/>
+    <mesh name="mf_link" file="mf_link.STL"/>
+    <mesh name="mb_link" file="mb_link.STL"/>
+
+  </asset>
+
+  <worldbody>
+    <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="base_link"/>
+    <geom type="mesh" rgba="1 1 1 1" mesh="base_link"/>
+    <body name="pitch" pos="0.0027838 0.0013272 -0.072852">
+      <inertial pos="-1.63851e-07 1.49518e-08 7.02103e-08" quat="0.499994 0.500007 0.500003 0.499996" mass="0.00823762" diaginertia="1.19296e-06 9.07219e-07 4.95488e-07"/>
+      <joint name="pitch_joint" pos="0 0 0" axis="0 -1 0" range="-3 3" armature="0.001" damping="0.05"/>
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="pitch"/>
+      <!-- <geom type="mesh" rgba="1 1 1 1" mesh="pitch"/> -->
+      <body name="roll" quat="0.707105 0 0 0.707108">
+        <inertial pos="-8.67818e-05 0.00572064 -0.0157812" quat="0.486803 0.509543 -0.51277 0.490362" mass="0.0729814" diaginertia="0.000103264 9.94922e-05 2.71629e-05"/>
+        <joint name="roll_joint" pos="0 0 0" axis="0 -1 0" range="-3 3" armature="0.001" damping="0.05"/>
+        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="roll"/>
+        <!-- <geom type="mesh" rgba="1 1 1 1" mesh="roll"/> -->
+        <body name="f_link" pos="0.015 0.02775 -0.012" quat="0.707105 0 0 -0.707108">
+          <inertial pos="3.6566e-05 0.0123824 0.124" quat="0.707107 -0.000104258 -0.000104258 0.707107" mass="0.00737403" diaginertia="3.73046e-05 3.72479e-05 6.77968e-08"/>
+          <!-- <joint name="f_joint" pos="0 0 0" type="ball" damping="0.05" armature="0.001"/> -->
+          <!-- 用两个相互垂直的铰链代替 ball 关节 防止两端都是球铰绕杆自转-->
+          <joint name="f_joint_pitch" type="hinge" axis="1 0 0" damping="0.05" armature="0.001"/>
+          <joint name="f_joint_yaw" type="hinge" axis="0 1 0" damping="0.05" armature="0.001"/>
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="f_link"/>
+          <!-- <geom type="mesh" rgba="1 1 1 1" mesh="f_link"/> -->
+          <site name="f_connect" size="0.002" rgba="0 1 0 1" pos="0 0.01 0.248"/>
+
+        </body>
+        <body name="b_link" pos="0.015 -0.02775 -0.012" quat="0.707105 0 0 -0.707108">
+          <inertial pos="3.55704e-05 0.0123824 0.0965" quat="0.707107 -0.000130322 -0.000130322 0.707107" mass="0.00572403" diaginertia="1.75036e-05 1.74593e-05 5.28093e-08"/>
+          <!-- <joint name="b_joint" pos="0 0 0" type="ball" damping="0.05" armature="0.001"/> -->
+          <!-- 用两个相互垂直的铰链代替 ball 关节 防止两端都是球铰绕杆自转-->
+          <joint name="b_joint_pitch" type="hinge" axis="1 0 0" damping="0.05" armature="0.001"/>
+          <joint name="b_joint_yaw" type="hinge" axis="0 1 0" damping="0.05" armature="0.001"/>
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="b_link"/>
+          <!-- <geom type="mesh" rgba="1 1 1 1" mesh="b_link"/> -->
+          <site name="b_connect" size="0.002" rgba="0 1 0 1" pos="0 0.01 0.193"/>
+        </body>
+
+      </body>
+    </body>
+
+    <body name="mf_link" pos="0.0028558 0.02121 0.1634">
+      <inertial pos="-0.00744595 0.002 -6.7036e-05" quat="0.497744 0.502246 0.502246 0.497744" mass="0.00294929" diaginertia="5.11987e-07 3.9289e-07 1.26962e-07"/>
+      <joint name="mf_joint" pos="0 0 0" axis="0 1 0" range="-3 3" damping="0.05" armature="0.001"/>
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="mf_link"/>
+      <!-- <geom type="mesh" rgba="1 1 1 1" mesh="mf_link"/> -->
+      <site name="mf_connect" size="0.002" rgba="1 0 0 1" pos="-0.028 0.005 0"/>
+
+    </body>
+    <body name="mb_link" pos="0.0028558 0.02121 0.10837">
+      <inertial pos="0.00744601 0.002 -5.89631e-05" quat="0.501976 0.498016 0.498016 0.501976" mass="0.00294929" diaginertia="5.11987e-07 3.9289e-07 1.26962e-07"/>
+      <joint name="mb_joint" pos="0 0 0" axis="0 1 0" range="-3 3" damping="0.05" armature="0.001"/>
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="1 1 1 1" mesh="mb_link"/>
+      <!-- <geom type="mesh" rgba="1 1 1 1" mesh="mb_link"/> -->
+      <site name="mb_connect" size="0.002" rgba="1 0 0 1" pos="0.028 0.005 0"/>
+
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- solref="0.02 1" 代表时间常数和阻尼比，时间常数越小，表示两连接越紧，solimp 代表柔性包络 -->
+    <connect site1="f_connect" site2="mf_connect" solref="0.001 5" solimp="0.9 0.95 0.001"/>
+    <connect site1="b_connect" site2="mb_connect" solref="0.001 5" solimp="0.9 0.95 0.001"/>
+  </equality>
+
+  <actuator> 
+    <!-- 这里的kp kd是直接施加在对应电机上的，kp给的很大保证电机两个并联的电机不会因为连杆互相干扰 -->
+    <position name="f_motor" joint="mf_joint" ctrlrange='-1 1' kp="100" kv='1'/>
+    <position name="b_motor" joint="mb_joint" ctrlrange='-1 1' kp="100" kv='1'/> 
+  </actuator>
+
+</mujoco>
